@@ -1,35 +1,28 @@
-# Sistema de Seguimiento de Incidencias
+# Seguimiento de Incidencias
 
-Aplicación web orientada a servicios para el registro y seguimiento de incidencias. El sistema permite crear, consultar, modificar y eliminar incidencias mediante una interfaz web conectada a una API REST, con persistencia de información en PostgreSQL y ejecución mediante contenedores Podman.
+Aplicación web orientada a servicios para el registro y seguimiento de incidencias. El proyecto implementa una arquitectura cliente-servidor, una API REST, persistencia de datos mediante PostgreSQL y despliegue mediante contenedores Podman.
 
 ## Descripción
 
-El proyecto implementa una arquitectura cliente-servidor compuesta por tres servicios principales:
+El sistema permite registrar, consultar, modificar y eliminar incidencias mediante una interfaz web. El frontend consume una API REST desarrollada con FastAPI, mientras que el backend utiliza PostgreSQL para almacenar la información de forma persistente.
 
-* **Frontend:** interfaz web desarrollada con HTML, CSS y JavaScript, servida mediante Nginx.
-* **Backend:** API REST desarrollada con Python y FastAPI.
-* **Base de datos:** PostgreSQL para el almacenamiento persistente de las incidencias.
+El proyecto fue desarrollado como parte de la asignatura **Aplicaciones Web Orientadas a Servicios**.
 
-Los servicios se ejecutan mediante contenedores Podman y se comunican a través de una red interna.
+---
 
-## Objetivo general
+## Objetivo
 
-Desarrollar una aplicación web orientada a servicios que permita gestionar incidencias mediante operaciones CRUD, integrando una API REST, una base de datos persistente y contenedores para facilitar su ejecución y despliegue.
+Desarrollar una aplicación web funcional que integre:
 
-## Funcionalidades
+* Una interfaz web para el usuario.
+* Una API REST.
+* Persistencia de información.
+* Operaciones CRUD.
+* Pruebas automatizadas.
+* Contenedores para frontend, backend y base de datos.
+* Documentación del proyecto.
 
-La aplicación permite:
-
-* Registrar nuevas incidencias.
-* Consultar las incidencias registradas.
-* Consultar una incidencia específica mediante su identificador.
-* Modificar incidencias existentes.
-* Eliminar incidencias.
-* Seleccionar la prioridad de una incidencia.
-* Seleccionar el estado de una incidencia.
-* Mostrar las incidencias registradas desde la interfaz web.
-* Validar los datos enviados a la API.
-* Comprobar el estado de funcionamiento del backend mediante un endpoint de salud.
+---
 
 ## Tecnologías utilizadas
 
@@ -44,9 +37,9 @@ La aplicación permite:
 
 * Python 3.12
 * FastAPI
-* Uvicorn
 * SQLAlchemy
 * Pydantic
+* Uvicorn
 
 ### Base de datos
 
@@ -55,225 +48,233 @@ La aplicación permite:
 ### Contenedores
 
 * Podman
-* Podman Compose
-* Containerfile
+* Podman Compose / Compose compatible
 
 ### Pruebas
 
 * Pytest
 * FastAPI TestClient
-* SQLite utilizado únicamente para aislar las pruebas automatizadas
+* SQLite para aislamiento de las pruebas automatizadas
 
-> El entorno real de ejecución utiliza PostgreSQL dentro de un contenedor Podman.
+### Control de versiones
+
+* Git
+* GitHub
+
+---
 
 ## Arquitectura
 
-La aplicación utiliza una arquitectura de tres componentes:
+La aplicación está compuesta por tres servicios principales:
 
 ```text
-                        ┌─────────────────────┐
-                        │       Usuario       │
-                        │     Navegador web   │
-                        └──────────┬──────────┘
-                                   │
-                                   │ HTTP
-                                   ▼
-                        ┌─────────────────────┐
-                        │  incident-frontend  │
-                        │       Nginx         │
-                        │      Puerto 8080    │
-                        └──────────┬──────────┘
-                                   │
-                                   │ /api
-                                   ▼
-                        ┌─────────────────────┐
-                        │  incident-backend   │
-                        │   FastAPI/Uvicorn   │
-                        │      Puerto 8000    │
-                        └──────────┬──────────┘
-                                   │
-                                   │ SQLAlchemy
-                                   ▼
-                        ┌─────────────────────┐
-                        │     incident-db     │
-                        │     PostgreSQL      │
-                        │       Puerto 5432   │
-                        └─────────────────────┘
+                 ┌─────────────────────┐
+                 │      Navegador      │
+                 └──────────┬──────────┘
+                            │
+                       HTTP :8080
+                            │
+                 ┌──────────▼──────────┐
+                 │      Frontend       │
+                 │   Nginx + HTML/JS   │
+                 └──────────┬──────────┘
+                            │
+                      /api/*
+                            │
+                 ┌──────────▼──────────┐
+                 │       Backend       │
+                 │ FastAPI + SQLAlchemy│
+                 └──────────┬──────────┘
+                            │
+                    PostgreSQL :5432
+                            │
+                 ┌──────────▼──────────┐
+                 │      Base de datos  │
+                 │      PostgreSQL     │
+                 └─────────────────────┘
 ```
 
-Los tres contenedores utilizan la red:
+Los servicios se comunican mediante una red interna de Podman llamada `incident-net`.
+
+---
+
+## Funcionalidades
+
+El sistema permite realizar las operaciones CRUD sobre las incidencias:
+
+* Registrar una incidencia.
+* Consultar todas las incidencias.
+* Consultar una incidencia por ID.
+* Modificar una incidencia.
+* Eliminar una incidencia.
+
+Cada incidencia contiene:
+
+* ID
+* Título
+* Descripción
+* Categoría
+* Prioridad
+* Estado
+* Fecha de creación
+* Fecha de actualización
+
+### Prioridades disponibles
+
+* Baja
+* Media
+* Alta
+* Crítica
+
+### Estados disponibles
+
+* Abierta
+* En proceso
+* Resuelta
+* Cerrada
+
+---
+
+## API REST
+
+La API se encuentra disponible mediante el backend en:
 
 ```text
-container_incident-net
+http://localhost:8000
 ```
 
-El acceso desde el equipo del usuario se realiza mediante los puertos publicados:
+También puede accederse a través del frontend mediante el proxy configurado en Nginx:
 
-* Frontend: `http://localhost:8080`
-* Backend: `http://localhost:8000`
-* Documentación de la API: `http://localhost:8000/docs`
+```text
+http://localhost:8080/api
+```
+
+### Endpoints
+
+| Método | Endpoint                | Descripción                   |
+| ------ | ----------------------- | ----------------------------- |
+| GET    | `/api/health`           | Verificar el estado de la API |
+| GET    | `/api/incidencias`      | Listar incidencias            |
+| GET    | `/api/incidencias/{id}` | Consultar una incidencia      |
+| POST   | `/api/incidencias`      | Crear una incidencia          |
+| PUT    | `/api/incidencias/{id}` | Actualizar una incidencia     |
+| DELETE | `/api/incidencias/{id}` | Eliminar una incidencia       |
+
+### Documentación Swagger
+
+FastAPI proporciona documentación interactiva mediante Swagger:
+
+```text
+http://localhost:8000/docs
+```
+
+---
+
+## Persistencia
+
+La aplicación utiliza PostgreSQL como sistema de almacenamiento.
+
+Los datos se almacenan en un volumen de Podman:
+
+```text
+incident-db-data
+```
+
+Esto permite conservar la información aunque los contenedores sean recreados.
+
+Las variables de configuración de PostgreSQL se manejan mediante un archivo `.env`.
+
+El archivo `.env` real **no se incluye en GitHub** por seguridad. Se proporciona un archivo:
+
+```text
+container/.env.example
+```
+
+como plantilla de configuración.
+
+---
 
 ## Estructura del proyecto
 
 ```text
-proyecto/
-├── .gitignore
-├── README.md
-│
+seguimiento-incidencias/
 ├── backend/
-│   ├── Containerfile
-│   ├── requirements.txt
 │   ├── app/
-│   │   ├── __init__.py
+│   │   ├── routers/
+│   │   │   └── incidencias.py
 │   │   ├── crud.py
 │   │   ├── database.py
 │   │   ├── main.py
 │   │   ├── models.py
-│   │   ├── schemas.py
-│   │   └── routers/
-│   │       ├── __init__.py
-│   │       └── incidencias.py
-│   │
-│   └── tests/
-│       ├── __init__.py
-│       └── test_incidencias.py
+│   │   └── schemas.py
+│   ├── tests/
+│   │   └── test_incidencias.py
+│   ├── Containerfile
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── app.js
+│   ├── index.html
+│   ├── nginx.conf
+│   └── Containerfile
 │
 ├── container/
-│   ├── .env
 │   ├── .env.example
 │   ├── podman-compose.yml
 │   └── run-manual.sh
 │
-└── frontend/
-    ├── Containerfile
-    ├── index.html
-    ├── nginx.conf
-    ├── css/
-    │   └── style.css
-    └── js/
-        └── app.js
+├── .gitignore
+└── README.md
 ```
 
-## Modelo de datos
+---
 
-La entidad principal del sistema es `Incidencia`.
+## Ejecución con Podman
 
-Cada incidencia contiene:
+### Requisitos
 
-| Campo                 | Descripción                             |
-| --------------------- | --------------------------------------- |
-| `id`                  | Identificador único                     |
-| `titulo`              | Título de la incidencia                 |
-| `descripcion`         | Descripción del problema                |
-| `categoria`           | Categoría de la incidencia              |
-| `prioridad`           | Baja, Media, Alta o Crítica             |
-| `estado`              | Abierta, En proceso, Resuelta o Cerrada |
-| `fecha_creacion`      | Fecha de creación                       |
-| `fecha_actualizacion` | Fecha de última actualización           |
+Se requiere tener instalado:
 
-La información se almacena en PostgreSQL mediante SQLAlchemy.
+* Podman
+* Un proveedor compatible con Compose
+* Git
 
-## API REST
+### Configuración
 
-La API utiliza el prefijo:
+Ingresar al directorio:
 
-```text
-/api/incidencias
+```powershell
+cd container
 ```
 
-### Salud del servicio
+Crear el archivo `.env` a partir de `.env.example`:
 
-```http
-GET /api/health
+```powershell
+Copy-Item .env.example .env
 ```
 
-Respuesta:
+### Construir los contenedores
 
-```json
-{
-  "status": "ok"
-}
+```powershell
+podman compose -f podman-compose.yml build
 ```
 
-### Crear incidencia
+### Iniciar la aplicación
 
-```http
-POST /api/incidencias
+```powershell
+podman compose -f podman-compose.yml up -d
 ```
 
-Ejemplo:
+### Verificar los contenedores
 
-```json
-{
-  "titulo": "Error en inicio de sesión",
-  "descripcion": "El usuario no puede iniciar sesión.",
-  "categoria": "Autenticación",
-  "prioridad": "Alta",
-  "estado": "Abierta"
-}
+```powershell
+podman ps
 ```
 
-Respuesta esperada:
-
-```text
-201 Created
-```
-
-### Listar incidencias
-
-```http
-GET /api/incidencias
-```
-
-Devuelve las incidencias registradas.
-
-### Obtener una incidencia
-
-```http
-GET /api/incidencias/{incidencia_id}
-```
-
-Permite consultar una incidencia específica mediante su identificador.
-
-### Actualizar una incidencia
-
-```http
-PUT /api/incidencias/{incidencia_id}
-```
-
-Permite modificar los datos de una incidencia existente.
-
-### Eliminar una incidencia
-
-```http
-DELETE /api/incidencias/{incidencia_id}
-```
-
-Respuesta esperada:
-
-```text
-204 No Content
-```
-
-## Validación
-
-La API utiliza modelos Pydantic para validar los datos recibidos.
-
-Entre las validaciones implementadas se encuentran:
-
-* Título obligatorio.
-* Título de máximo 200 caracteres.
-* Descripción obligatoria.
-* Categoría obligatoria.
-* Categoría de máximo 100 caracteres.
-* Valores controlados para prioridad.
-* Valores controlados para estado.
-
-Las solicitudes con datos inválidos son rechazadas por la API.
-
-## Contenedores Podman
-
-El proyecto utiliza tres contenedores:
+Los tres servicios deben encontrarse en ejecución y con estado saludable:
 
 ```text
 incident-db
@@ -281,66 +282,31 @@ incident-backend
 incident-frontend
 ```
 
-### Base de datos
+### Detener la aplicación
 
-```text
-PostgreSQL 16 Alpine
+```powershell
+podman compose -f podman-compose.yml down
 ```
 
-### Backend
+> El volumen de PostgreSQL no se elimina al detener los servicios, por lo que los datos persistentes se conservan.
+
+---
+
+## Ejecución manual
+
+También se incluye el script:
 
 ```text
-Python 3.12
-FastAPI
-Uvicorn
+container/run-manual.sh
 ```
 
-### Frontend
+para levantar los servicios manualmente cuando sea necesario.
 
-```text
-Nginx Alpine
-```
-
-Cada componente cuenta con su propio `Containerfile`.
-
-## Variables de entorno
-
-Las variables de configuración de PostgreSQL se encuentran en:
-
-```text
-container/.env
-```
-
-Ejemplo:
-
-```text
-POSTGRES_USER=incident_user
-POSTGRES_PASSWORD=incident_pass
-POSTGRES_DB=incident_db
-DATABASE_URL=postgresql://incident_user:incident_pass@incident-db:5432/incident_db
-```
-
-El archivo `.env` se encuentra excluido del repositorio mediante `.gitignore`.
-
-Para compartir la configuración sin incluir credenciales reales se proporciona:
-
-```text
-container/.env.example
-```
-
-## Persistencia
-
-PostgreSQL utiliza un volumen de Podman:
-
-```text
-incident-db-data
-```
-
-Este volumen permite conservar los datos de la aplicación aunque los contenedores sean recreados.
+---
 
 ## Healthchecks
 
-Los contenedores cuentan con comprobaciones de salud.
+Los contenedores incluyen verificaciones de salud.
 
 ### PostgreSQL
 
@@ -350,11 +316,11 @@ Comprueba que PostgreSQL esté disponible mediante `pg_isready`.
 
 Comprueba:
 
-```http
+```text
 /api/health
 ```
 
-El endpoint responde:
+La respuesta esperada es:
 
 ```json
 {
@@ -366,201 +332,104 @@ El endpoint responde:
 
 Comprueba que Nginx pueda responder correctamente en el puerto `8080`.
 
-Cuando los servicios funcionan correctamente, `podman ps` muestra los contenedores como:
-
-```text
-healthy
-```
-
-## Ejecución con Podman
-
-### Requisitos
-
-Se requiere tener instalado:
-
-* Podman
-* Un proveedor compatible con Compose
-
-### Levantar el proyecto
-
-Desde la carpeta `container`:
-
-```powershell
-cd container
-podman compose -f podman-compose.yml up -d
-```
-
-También es posible construir las imágenes antes de iniciar los servicios:
-
-```powershell
-podman compose -f podman-compose.yml build
-podman compose -f podman-compose.yml up -d
-```
-
-### Verificar los contenedores
-
-```powershell
-podman ps
-```
-
-Se deben observar:
-
-```text
-incident-db
-incident-backend
-incident-frontend
-```
-
-y sus estados deben aparecer como `healthy` después de completar los respectivos healthchecks.
-
-### Acceso al sistema
-
-Frontend:
-
-```text
-http://localhost:8080
-```
-
-API:
-
-```text
-http://localhost:8000
-```
-
-Documentación interactiva de FastAPI:
-
-```text
-http://localhost:8000/docs
-```
+---
 
 ## Pruebas automatizadas
 
-El proyecto incluye pruebas automatizadas para validar las operaciones principales de la API.
+El proyecto incluye pruebas automatizadas para verificar el funcionamiento de la API.
 
 Las pruebas cubren:
 
-1. Creación de una incidencia.
-2. Listado de incidencias.
-3. Consulta de una incidencia por ID.
-4. Consulta de una incidencia inexistente.
-5. Modificación de una incidencia.
-6. Modificación de una incidencia inexistente.
-7. Eliminación de una incidencia.
-8. Eliminación de una incidencia inexistente.
-9. Validación de datos inválidos.
+* Creación de incidencias.
+* Listado de incidencias.
+* Consulta por ID.
+* Consulta de una incidencia inexistente.
+* Modificación de incidencias.
+* Modificación de una incidencia inexistente.
+* Eliminación de incidencias.
+* Eliminación de una incidencia inexistente.
+* Validación de datos inválidos.
 
-Las pruebas pueden ejecutarse dentro del contenedor del backend mediante:
+Para ejecutar las pruebas dentro del contenedor:
 
 ```powershell
 podman exec incident-backend pytest -q /app/tests
 ```
 
-Resultado de la ejecución:
+Resultado esperado:
 
 ```text
-.........                                                                [100%]
-9 passed in 1.58s
+9 passed
 ```
 
-Esto confirma que las nueve pruebas automatizadas implementadas fueron ejecutadas correctamente.
+Las pruebas utilizan SQLite de forma aislada para evitar depender de la base de datos PostgreSQL utilizada por el entorno de ejecución.
 
-## Pruebas funcionales
+---
 
-Además de las pruebas automatizadas, se verificó el funcionamiento de la aplicación mediante la interfaz web.
+## Verificación de la API
 
-Se realizaron las siguientes operaciones:
+### Healthcheck
 
-* Creación de una incidencia.
-* Consulta de la incidencia registrada.
-* Edición de una incidencia.
-* Eliminación de una incidencia.
-* Verificación del estado de los servicios.
-* Verificación de los endpoints de la API.
-
-También se verificó el acceso a:
-
-```text
-http://localhost:8000/api/health
+```powershell
+Invoke-WebRequest http://localhost:8000/api/health -UseBasicParsing
 ```
 
-y:
-
-```text
-http://localhost:8080/api/health
-```
-
-Ambos endpoints respondieron correctamente:
+Respuesta esperada:
 
 ```json
-{
-  "status": "ok"
-}
+{"status":"ok"}
 ```
 
-La ruta:
+### Consulta mediante el frontend
 
-```text
-http://localhost:8080/api/incidencias
+```powershell
+Invoke-WebRequest http://localhost:8080/api/health -UseBasicParsing
 ```
 
-también fue comprobada mediante Nginx como proxy hacia el backend.
+### Consulta de incidencias
+
+```powershell
+Invoke-WebRequest http://localhost:8080/api/incidencias -UseBasicParsing
+```
+
+---
 
 ## Evidencias
 
-Durante la validación del proyecto se obtuvieron evidencias de:
+El proyecto cuenta con evidencias de:
 
-* Aplicación web funcionando.
-* Registro de incidencias.
-* Edición de incidencias.
-* Eliminación de incidencias.
-* Contenedores Podman ejecutándose correctamente.
+* Construcción de imágenes mediante Podman.
+* Ejecución de los contenedores.
 * Estado `healthy` de los servicios.
-* Respuesta del endpoint de salud.
-* Ejecución de las pruebas automatizadas.
-* Resultado de `9 passed`.
+* Funcionamiento del frontend.
+* Funcionamiento de la API REST.
+* Operaciones CRUD.
+* Pruebas automatizadas.
+* Persistencia mediante PostgreSQL.
+* Documentación de la API mediante Swagger.
 
-Las capturas correspondientes forman parte de la evidencia de funcionamiento del proyecto.
+---
 
-## Consideraciones de seguridad
+## Puertos utilizados
 
-El archivo:
+| Servicio   | Puerto |
+| ---------- | -----: |
+| Frontend   | `8080` |
+| Backend    | `8000` |
+| PostgreSQL | `5432` |
 
-```text
-container/.env
-```
+El puerto `5432` es utilizado internamente por la red de contenedores y no necesita publicarse al host.
 
-no debe publicarse en el repositorio cuando contenga credenciales o información específica del entorno.
+---
 
-Por este motivo, `.env` se encuentra incluido en `.gitignore` y se proporciona `.env.example` como plantilla de configuración.
+## Repositorio
 
-## Detención de los servicios
+El código fuente del proyecto se encuentra disponible en GitHub:
 
-Para detener los servicios:
+`https://github.com/jorgepmacevedotorres567-crypto/seguimiento-incidencias`
 
-```powershell
-podman compose -f podman-compose.yml down
-```
-
-Para detenerlos y eliminar también los volúmenes definidos por Compose:
-
-```powershell
-podman compose -f podman-compose.yml down -v
-```
-
-> El segundo comando elimina la persistencia de PostgreSQL, por lo que debe utilizarse únicamente cuando se desee reiniciar completamente la base de datos.
-
-## Autor
-
-**Jorge Pablo Moisés Acevedo Torres**
-
-Proyecto académico para la asignatura:
-
-**Aplicaciones Web Orientadas a Servicios**
-
-Universidad Politécnica del Valle de Toluca.
+---
 
 ## Conclusión
 
-El proyecto integra una aplicación web funcional orientada a servicios mediante una arquitectura cliente-servidor, una API REST, persistencia en PostgreSQL y contenedores Podman.
-
-La solución cumple con las operaciones CRUD requeridas, cuenta con validación de datos, pruebas automatizadas, healthchecks y documentación para su ejecución.
+El proyecto integra una aplicación web orientada a servicios con frontend, backend, API REST y persistencia mediante PostgreSQL. La solución se encuentra contenedorizada mediante Podman, cuenta con operaciones CRUD, pruebas automatizadas, healthchecks y documentación para facilitar su instalación, ejecución y revisión.
