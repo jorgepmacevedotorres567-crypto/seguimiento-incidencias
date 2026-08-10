@@ -1,0 +1,57 @@
+version: "3.8"
+
+networks:
+  incident-net:
+    driver: bridge
+
+volumes:
+  incident-db-data:
+    driver: local
+
+services:
+  incident-db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: incident-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-incident_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incident_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-incident_db}
+    volumes:
+      - incident-db-data:/var/lib/postgresql/data
+    networks:
+      - incident-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-incident_user} -d ${POSTGRES_DB:-incident_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  incident-backend:
+    build:
+      context: ../backend
+      dockerfile: Containerfile
+    container_name: incident-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incident_user}:${POSTGRES_PASSWORD:-incident_pass}@incident-db:5432/${POSTGRES_DB:-incident_db}
+    depends_on:
+      incident-db:
+        condition: service_healthy
+    networks:
+      - incident-net
+    ports:
+      - "8000:8000"
+
+  incident-frontend:
+    build:
+      context: ../frontend
+      dockerfile: Containerfile
+    container_name: incident-frontend
+    restart: unless-stopped
+    depends_on:
+      - incident-backend
+    networks:
+      - incident-net
+    ports:
+      - "8080:8080"

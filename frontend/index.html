@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Incidencias</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Seguimiento de Incidencias</h1>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2 id="form-title">Nueva incidencia</h2>
+      <form id="incidencia-form">
+        <input type="hidden" id="incidencia-id">
+
+        <label for="titulo">Título</label>
+        <input type="text" id="titulo" required maxlength="200">
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" required rows="3"></textarea>
+
+        <label for="categoria">Categoría</label>
+        <input type="text" id="categoria" required maxlength="100">
+
+        <div class="row">
+          <div>
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad">
+              <option value="Baja">Baja</option>
+              <option value="Media" selected>Media</option>
+              <option value="Alta">Alta</option>
+              <option value="Crítica">Crítica</option>
+            </select>
+          </div>
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado">
+              <option value="Abierta" selected>Abierta</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Resuelta">Resuelta</option>
+              <option value="Cerrada">Cerrada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn">Crear incidencia</button>
+          <button type="button" id="cancel-btn" class="secondary" hidden>Cancelar edición</button>
+        </div>
+      </form>
+      <div id="mensaje" class="mensaje" hidden></div>
+    </section>
+
+    <section class="panel">
+      <div class="list-header">
+        <h2>Incidencias registradas</h2>
+        <button type="button" id="refresh-btn" class="secondary">Actualizar</button>
+      </div>
+      <table id="tabla-incidencias">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Categoría</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th>Actualizada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+        </tbody>
+      </table>
+      <p id="sin-datos" hidden>No hay incidencias registradas.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Proyecto escolar &mdash; Seguimiento de Incidencias</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
